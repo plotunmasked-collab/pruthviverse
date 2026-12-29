@@ -451,6 +451,51 @@
     </div>
   </div>
 
+
+  <!-- PruthviVERSE AI Research Chatbot -->
+  <button id="oracle-fab" aria-label="Open PruthviVERSE Research Chatbot" class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-2xl px-4 py-3 text-xs font-semibold accent-bg accent-glow shadow-2xl hover:brightness-110 active:scale-95 transition focus:outline-none">
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.3 5.9L15 18H9l-.7-3.1A7 7 0 0 1 12 2z"></path>
+      <path d="M9 21h6"></path>
+    </svg>
+    <span>Ask Oracle</span>
+  </button>
+
+  <aside id="oracle-panel" class="fixed bottom-20 right-4 sm:right-5 z-50 hidden w-[calc(100vw-2rem)] sm:w-[410px] max-h-[75vh] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0e1118]/95 backdrop-blur-xl shadow-2xl animate-fade-up" role="dialog" aria-label="PruthviVERSE Research Chatbot">
+    <div class="h-1 w-full" style="background: linear-gradient(90deg, var(--accent), var(--accent-2));"></div>
+    <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.08]">
+      <div class="flex items-center gap-2.5">
+        <span class="h-2.5 w-2.5 rounded-full accent-bg"></span>
+        <div>
+          <h3 class="font-editorial text-base font-bold text-white leading-none">PruthviVERSE Oracle</h3>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Scoped Fandom Research Assistant</p>
+        </div>
+      </div>
+      <button id="oracle-close" class="rounded-lg border border-white/10 bg-white/[0.05] hover:bg-white/[0.12] p-1.5 text-zinc-300 hover:text-white transition" aria-label="Close chatbot">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <div id="oracle-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
+      <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 space-y-2">
+        <p class="text-xs text-zinc-200 leading-relaxed">
+          Ask me anything about <strong>Spider-Verse</strong>, <strong>DC · Gotham</strong>, <strong>Marvel · 616</strong>, <strong>Star Wars</strong>, <strong>Dune</strong>, <strong>Lord of the Rings</strong>, or <strong>Stranger Things</strong>. I research both the PruthviVERSE archive and live Wikipedia records.
+        </p>
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          <button data-oracle-prompt="What happened in Avengers: Doomsday?" class="oracle-chip text-[11px] px-2.5 py-1 rounded-lg border border-white/10 bg-white/[0.04] hover:border-[var(--accent)] text-zinc-300 transition">Avengers: Doomsday?</button>
+          <button data-oracle-prompt="Explain Canon Events in Spider-Verse" class="oracle-chip text-[11px] px-2.5 py-1 rounded-lg border border-white/10 bg-white/[0.04] hover:border-[var(--accent)] text-zinc-300 transition">Canon Events?</button>
+          <button data-oracle-prompt="When does Ahsoka Season 2 release?" class="oracle-chip text-[11px] px-2.5 py-1 rounded-lg border border-white/10 bg-white/[0.04] hover:border-[var(--accent)] text-zinc-300 transition">Ahsoka Season 2?</button>
+          <button data-oracle-prompt="What is the Golden Path in Dune?" class="oracle-chip text-[11px] px-2.5 py-1 rounded-lg border border-white/10 bg-white/[0.04] hover:border-[var(--accent)] text-zinc-300 transition">Golden Path?</button>
+        </div>
+      </div>
+    </div>
+
+    <form id="oracle-form" class="p-3 border-t border-white/[0.08] bg-[#0a0c12] flex items-center gap-2">
+      <input id="oracle-input" required autocomplete="off" placeholder="Research a character, theory, or film..." class="flex-1 rounded-xl border border-white/10 bg-[#151924] px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-[var(--accent)]" />
+      <button type="submit" class="rounded-xl px-3.5 py-2 text-xs font-semibold accent-bg hover:brightness-110 transition shrink-0">Research</button>
+    </form>
+  </aside>
+
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -2742,6 +2787,170 @@
         ui.activeTab = map[e.key];
         renderAll();
       }
+    });
+
+
+    // =========================================================================
+    //  PruthviVERSE AI Research Chatbot (Strictly Scoped to 7 Realms)
+    // =========================================================================
+    const ORACLE_SCOPE = {
+      spiderverse: ['spider-verse', 'spiderverse', 'miles morales', 'gwen', 'miguel', 'prowler', 'canon event', 'earth-42', 'earth-1610', 'hobart', 'hobie', 'the spot', 'beyond the spider-verse', 'spider-society'],
+      dc: ['dc', 'batman', 'gotham', 'superman', 'supergirl', 'clayface', 'lazarus', 'speed force', 'flash', 'joker', 'bruce wayne', 'arkham', 'elseworlds', 'man of tomorrow'],
+      marvel: ['marvel', '616', 'avengers', 'doomsday', 'secret wars', 'doctor doom', 'doom', 'loki', 'tva', 'anchor being', 'temporal loom', 'quantum realm', 'incursion', 'mcu'],
+      starwars: ['star wars', 'ahsoka', 'andor', 'mandalorian', 'jedi', 'sith', 'force', 'darksaber', 'mortis', 'world between worlds', 'thrawn', 'baylan', 'coruscant', 'anakin', 'vader'],
+      dune: ['dune', 'arrakis', 'paul atreides', 'muad', 'golden path', 'gom jabbar', 'bene gesserit', 'fremen', 'sietch', 'messiah', 'chani', 'sandworm', 'spice', 'villeneuve'],
+      lotr: ['lord of the rings', 'lotr', 'tolkien', 'gollum', 'frodo', 'aragorn', 'strider', 'gandalf', 'one ring', 'lothlorien', 'palantir', 'middle-earth', 'sauron', 'bombadil', 'shire'],
+      strangerthings: ['stranger things', 'hawkins', 'upside down', 'vecna', 'eleven', 'will byers', 'mind flayer', 'creel', 'rightside up', 'mind lair', 'demogorgon']
+    };
+
+    function detectOracleRealm(query) {
+      const q = query.toLowerCase();
+      for (const [realm, kws] of Object.entries(ORACLE_SCOPE)) {
+        if (kws.some(kw => q.includes(kw))) return realm;
+      }
+      if (ui.activeRealm !== 'all') {
+        const genericLore = ['lore', 'who', 'what', 'when', 'why', 'explain', 'story', 'ending', 'theory', 'character', 'movie', 'season'];
+        if (genericLore.some(w => q.includes(w))) return ui.activeRealm;
+      }
+      return null;
+    }
+
+    function searchLocalArchive(query, realm) {
+      const tokens = query.toLowerCase().split(/\W+/).filter(t => t.length > 2);
+      const score = (text) => {
+        const low = text.toLowerCase();
+        return tokens.reduce((s, t) => s + (low.includes(t) ? 1 : 0), 0);
+      };
+
+      const wikiHits = SEED_WIKI
+        .filter(w => w.realm === realm || realm === 'all')
+        .map(w => ({ item: w, kind: 'wiki', s: score(`${w.title} ${w.summary} ${w.details} ${w.tags.join(' ')}`) }))
+        .filter(x => x.s > 0)
+        .sort((a, b) => b.s - a.s)
+        .slice(0, 2);
+
+      const dispatchHits = state.dispatches
+        .filter(d => d.realm === realm || realm === 'all')
+        .map(d => ({ item: d, kind: 'dispatch', s: score(`${d.title} ${d.excerpt} ${d.content.join(' ')}`) }))
+        .filter(x => x.s > 0)
+        .sort((a, b) => b.s - a.s)
+        .slice(0, 2);
+
+      const theoryHits = state.theories
+        .filter(t => t.realm === realm || realm === 'all')
+        .map(t => ({ item: t, kind: 'theory', s: score(`${t.title} ${t.summary} ${t.evidence.join(' ')}`) }))
+        .filter(x => x.s > 0)
+        .sort((a, b) => b.s - a.s)
+        .slice(0, 1);
+
+      return [...wikiHits, ...dispatchHits, ...theoryHits].sort((a, b) => b.s - a.s).slice(0, 3);
+    }
+
+    async function fetchWikipediaResearch(query, realmName) {
+      const q = encodeURIComponent(`${query} ${realmName}`);
+      const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=2&srsearch=${q}`;
+      const res = await fetch(url);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data?.query?.search || []).map(r => ({
+        title: r.title,
+        snippet: r.snippet.replace(/<[^>]+>/g, ''),
+        url: `https://en.wikipedia.org/wiki/${encodeURIComponent(r.title.replace(/ /g, '_'))}`
+      }));
+    }
+
+    function appendOracleMsg(htmlContent, isUser = false) {
+      const box = document.getElementById('oracle-messages');
+      const div = document.createElement('div');
+      div.className = isUser
+        ? 'ml-auto max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs font-medium accent-bg'
+        : 'rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-xs text-zinc-200 space-y-2.5';
+      div.innerHTML = htmlContent;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    async function handleOracleQuery(rawQuery) {
+      const query = rawQuery.trim();
+      if (!query) return;
+      appendOracleMsg(esc(query), true);
+
+      const realm = detectOracleRealm(query);
+      if (!realm) {
+        appendOracleMsg(`
+          <div class="font-semibold text-amber-300">Outside PruthviVERSE Scope</div>
+          <p class="text-zinc-300 leading-relaxed">I only research topics within our 7 featured fandoms: <strong>Spider-Verse</strong>, <strong>DC · Gotham</strong>, <strong>Marvel · 616</strong>, <strong>Star Wars</strong>, <strong>Dune</strong>, <strong>Lord of the Rings</strong>, and <strong>Stranger Things</strong>. Try mentioning one of those universes!</p>
+        `);
+        return;
+      }
+
+      const rObj = REALM_MAP[realm] || REALM_MAP.all;
+      const loadingEl = appendOracleMsg(`<div class="flex items-center gap-2 text-zinc-400"><span class="h-2 w-2 rounded-full accent-bg animate-pulse"></span>Researching ${esc(rObj.name)} archives &amp; live sources...</div>`);
+
+      const localHits = searchLocalArchive(query, realm);
+      let wikiRes = [];
+      try {
+        wikiRes = await fetchWikipediaResearch(query, rObj.name);
+      } catch (e) {}
+
+      let answerHTML = `<div class="flex items-center justify-between gap-2">${realmBadgeHTML(realm)}<span class="font-mono-meta text-[10px] uppercase text-zinc-500">Research Complete</span></div>`;
+
+      if (localHits.length) {
+        const top = localHits[0];
+        const summary = top.kind === 'wiki' ? top.item.details : top.kind === 'dispatch' ? top.item.content[0] : top.item.summary;
+        answerHTML += `<p class="leading-relaxed text-zinc-100"><strong>${esc(top.item.title)}:</strong> ${esc(summary)}</p>`;
+      }
+
+      if (wikiRes.length) {
+        answerHTML += `<div class="rounded-xl border border-white/[0.08] bg-black/25 p-2.5 space-y-1.5">
+          <div class="font-mono-meta text-[10px] uppercase text-zinc-400">Live Wikipedia Research</div>
+          ${wikiRes.map(w => `<div class="text-[11px] text-zinc-300 leading-relaxed">
+            <a href="${w.url}" target="_blank" rel="noopener noreferrer" class="accent-text font-semibold hover:underline">${esc(w.title)} ↗</a> — ${esc(w.snippet)}…
+          </div>`).join('')}
+        </div>`;
+      } else if (!localHits.length) {
+        answerHTML += `<p class="text-zinc-300 leading-relaxed">I couldn't find an exact match for that in ${esc(rObj.name)}. Try asking about a specific character, artifact, or film title.</p>`;
+      }
+
+      if (localHits.length) {
+        answerHTML += `<div class="flex flex-wrap gap-1.5 pt-1">
+          ${localHits.map(h => `<button data-oracle-jump="${h.kind}:${h.item.id}" class="rounded-lg border accent-border accent-soft-bg px-2.5 py-1 text-[11px] font-medium accent-text hover:brightness-110 transition">Open ${esc(h.item.title.slice(0, 28))}${h.item.title.length > 28 ? '…' : ''}</button>`).join('')}
+        </div>`;
+      }
+
+      loadingEl.innerHTML = answerHTML;
+      loadingEl.querySelectorAll('[data-oracle-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [kind, id] = btn.dataset.oracleJump.split(':');
+          if (kind === 'wiki') openWikiModal(id);
+          else if (kind === 'dispatch') openDispatchModal(id);
+          else if (kind === 'theory') openTheoryModal(id);
+        });
+      });
+      document.getElementById('oracle-messages').scrollTop = document.getElementById('oracle-messages').scrollHeight;
+    }
+
+    document.getElementById('oracle-fab').addEventListener('click', () => {
+      const p = document.getElementById('oracle-panel');
+      p.classList.toggle('hidden');
+      p.classList.toggle('flex');
+      if (!p.classList.contains('hidden')) setTimeout(() => document.getElementById('oracle-input').focus(), 50);
+    });
+    document.getElementById('oracle-close').addEventListener('click', () => {
+      const p = document.getElementById('oracle-panel');
+      p.classList.add('hidden');
+      p.classList.remove('flex');
+    });
+    document.getElementById('oracle-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('oracle-input');
+      const val = inp.value;
+      inp.value = '';
+      handleOracleQuery(val);
+    });
+    document.querySelectorAll('.oracle-chip').forEach(btn => {
+      btn.addEventListener('click', () => handleOracleQuery(btn.dataset.oraclePrompt));
     });
 
     // Initial boot
