@@ -471,11 +471,23 @@
           <p class="text-[11px] text-zinc-400 mt-0.5">Scoped Fandom Research Assistant</p>
         </div>
       </div>
-      <button id="oracle-close" class="rounded-lg border border-white/10 bg-white/[0.05] hover:bg-white/[0.12] p-1.5 text-zinc-300 hover:text-white transition" aria-label="Close chatbot">
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
-      </button>
+      <div class="flex items-center gap-1.5">
+        <button id="oracle-key-btn" title="Configure Gemini API Key" class="rounded-lg border border-white/10 bg-white/[0.05] hover:bg-white/[0.12] px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:text-white transition">Gemini Key</button>
+        <button id="oracle-close" class="rounded-lg border border-white/10 bg-white/[0.05] hover:bg-white/[0.12] p-1.5 text-zinc-300 hover:text-white transition" aria-label="Close chatbot">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
     </div>
 
+    <div id="oracle-key-bar" class="hidden px-4 py-2.5 border-b border-white/[0.08] bg-[#121622] space-y-2">
+      <div class="flex items-center justify-between text-[11px] text-zinc-300">
+        <span>Paste your <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="accent-text underline">Google AI Studio Gemini Key</a> (saved locally in browser)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="oracle-key-input" type="password" placeholder="AIza..." class="flex-1 rounded-lg border border-white/10 bg-[#0b0e15] px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-[var(--accent)]" />
+        <button id="oracle-key-save" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold accent-bg hover:brightness-110 transition">Save</button>
+      </div>
+    </div>
     <div id="oracle-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
       <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 space-y-2">
         <p class="text-xs text-zinc-200 leading-relaxed">
@@ -2871,6 +2883,58 @@
       return div;
     }
 
+    const GEMINI_KEY_STORAGE = 'pruthviverse_gemini_key';
+
+    function updateOracleKeyUI() {
+      const hasKey = !!localStorage.getItem(GEMINI_KEY_STORAGE);
+      const btn = document.getElementById('oracle-key-btn');
+      if (btn) {
+        btn.textContent = hasKey ? 'Gemini ON' : 'Set Gemini Key';
+        btn.className = hasKey
+          ? 'rounded-lg border accent-border accent-soft-bg px-2.5 py-1 text-[11px] font-semibold accent-text transition'
+          : 'rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-300 hover:bg-amber-500/20 transition';
+      }
+    }
+
+    async function askGeminiResearch(query, realmName, localHits) {
+      const apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
+      if (!apiKey) return null;
+
+      const localContext = localHits.map(h => {
+        const txt = h.kind === 'wiki' ? h.item.details : h.kind === 'dispatch' ? h.item.content.join(' ') : h.item.summary;
+        return `[${h.kind.toUpperCase()}] ${h.item.title}: ${txt}`;
+      }).join('\n');
+
+      const sysPrompt = `You are PruthviVERSE Oracle, an expert fandom research assistant.
+STRICT RULE: You ONLY answer questions about these 7 fandoms: Spider-Verse, DC (Gotham/Batman/Superman), Marvel (Earth-616/MCU), Star Wars, Dune, Lord of the Rings, and Stranger Things.
+If the user asks about anything outside those 7 fandoms, politely decline and ask them to pick one of the 7 realms.
+Use Google Search grounding when needed for up-to-date facts, release dates, and lore. Keep answers concise, engaging, and editorial (2-4 short paragraphs max).`;
+
+      const userPrompt = `Active Realm: ${realmName}\nUser Question: ${query}${localContext ? `\n\nPruthviVERSE Archive Context:\n${localContext}` : ''}`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: sysPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          tools: [{ google_search: {} }]
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `Gemini API error (${res.status})`);
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+      const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+      const sources = chunks.map(c => c.web).filter(w => w && w.uri).slice(0, 3);
+      return { text, sources };
+    }
+
     async function handleOracleQuery(rawQuery) {
       const query = rawQuery.trim();
       if (!query) return;
@@ -2886,31 +2950,55 @@
       }
 
       const rObj = REALM_MAP[realm] || REALM_MAP.all;
-      const loadingEl = appendOracleMsg(`<div class="flex items-center gap-2 text-zinc-400"><span class="h-2 w-2 rounded-full accent-bg animate-pulse"></span>Researching ${esc(rObj.name)} archives &amp; live sources...</div>`);
+      const hasGemini = !!localStorage.getItem(GEMINI_KEY_STORAGE);
+      const loadingEl = appendOracleMsg(`<div class="flex items-center gap-2 text-zinc-400"><span class="h-2 w-2 rounded-full accent-bg animate-pulse"></span>${hasGemini ? `Gemini 2.5 Flash researching ${esc(rObj.name)}...` : `Researching ${esc(rObj.name)} archives...`}</div>`);
 
       const localHits = searchLocalArchive(query, realm);
-      let wikiRes = [];
-      try {
-        wikiRes = await fetchWikipediaResearch(query, rObj.name);
-      } catch (e) {}
+      let geminiOut = null;
+      let geminiErr = null;
 
-      let answerHTML = `<div class="flex items-center justify-between gap-2">${realmBadgeHTML(realm)}<span class="font-mono-meta text-[10px] uppercase text-zinc-500">Research Complete</span></div>`;
-
-      if (localHits.length) {
-        const top = localHits[0];
-        const summary = top.kind === 'wiki' ? top.item.details : top.kind === 'dispatch' ? top.item.content[0] : top.item.summary;
-        answerHTML += `<p class="leading-relaxed text-zinc-100"><strong>${esc(top.item.title)}:</strong> ${esc(summary)}</p>`;
+      if (hasGemini) {
+        try {
+          geminiOut = await askGeminiResearch(query, rObj.name, localHits);
+        } catch (err) {
+          geminiErr = err.message;
+        }
       }
 
-      if (wikiRes.length) {
-        answerHTML += `<div class="rounded-xl border border-white/[0.08] bg-black/25 p-2.5 space-y-1.5">
-          <div class="font-mono-meta text-[10px] uppercase text-zinc-400">Live Wikipedia Research</div>
-          ${wikiRes.map(w => `<div class="text-[11px] text-zinc-300 leading-relaxed">
-            <a href="${w.url}" target="_blank" rel="noopener noreferrer" class="accent-text font-semibold hover:underline">${esc(w.title)} ↗</a> — ${esc(w.snippet)}…
-          </div>`).join('')}
-        </div>`;
-      } else if (!localHits.length) {
-        answerHTML += `<p class="text-zinc-300 leading-relaxed">I couldn't find an exact match for that in ${esc(rObj.name)}. Try asking about a specific character, artifact, or film title.</p>`;
+      let answerHTML = `<div class="flex items-center justify-between gap-2">${realmBadgeHTML(realm)}<span class="font-mono-meta text-[10px] uppercase text-zinc-500">${geminiOut ? 'Gemini 2.5 + Web' : 'Archive + Wiki'}</span></div>`;
+
+      if (geminiOut && geminiOut.text) {
+        const formatted = esc(geminiOut.text).replace(/\n\n+/g, '</p><p class="leading-relaxed text-zinc-100 mt-2">').replace(/\n/g, '<br>');
+        answerHTML += `<p class="leading-relaxed text-zinc-100">${formatted}</p>`;
+        if (geminiOut.sources.length) {
+          answerHTML += `<div class="rounded-xl border border-white/[0.08] bg-black/25 p-2.5 space-y-1">
+            <div class="font-mono-meta text-[10px] uppercase text-zinc-400">Live Web Sources</div>
+            ${geminiOut.sources.map(s => `<div class="text-[11px] truncate"><a href="${s.uri}" target="_blank" rel="noopener noreferrer" class="accent-text hover:underline">${esc(s.title || s.uri)} ↗</a></div>`).join('')}
+          </div>`;
+        }
+      } else {
+        if (geminiErr) {
+          answerHTML += `<div class="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-400/20 rounded-lg px-2.5 py-1.5">Gemini fallback: ${esc(geminiErr)}</div>`;
+        }
+        let wikiRes = [];
+        try {
+          wikiRes = await fetchWikipediaResearch(query, rObj.name);
+        } catch (e) {}
+
+        if (localHits.length) {
+          const top = localHits[0];
+          const summary = top.kind === 'wiki' ? top.item.details : top.kind === 'dispatch' ? top.item.content[0] : top.item.summary;
+          answerHTML += `<p class="leading-relaxed text-zinc-100"><strong>${esc(top.item.title)}:</strong> ${esc(summary)}</p>`;
+        }
+        if (wikiRes.length) {
+          answerHTML += `<div class="rounded-xl border border-white/[0.08] bg-black/25 p-2.5 space-y-1.5">
+            <div class="font-mono-meta text-[10px] uppercase text-zinc-400">Wikipedia Research</div>
+            ${wikiRes.map(w => `<div class="text-[11px] text-zinc-300 leading-relaxed"><a href="${w.url}" target="_blank" rel="noopener noreferrer" class="accent-text font-semibold hover:underline">${esc(w.title)} ↗</a> — ${esc(w.snippet)}…</div>`).join('')}
+          </div>`;
+        }
+        if (!hasGemini) {
+          answerHTML += `<div class="text-[11px] text-zinc-400 pt-1">Tip: Click <strong>Set Gemini Key</strong> above to power Oracle with Gemini 2.5 Flash + live Google Search.</div>`;
+        }
       }
 
       if (localHits.length) {
@@ -2930,6 +3018,28 @@
       });
       document.getElementById('oracle-messages').scrollTop = document.getElementById('oracle-messages').scrollHeight;
     }
+
+    document.getElementById('oracle-key-btn').addEventListener('click', () => {
+      const bar = document.getElementById('oracle-key-bar');
+      bar.classList.toggle('hidden');
+      if (!bar.classList.contains('hidden')) {
+        document.getElementById('oracle-key-input').value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+        document.getElementById('oracle-key-input').focus();
+      }
+    });
+    document.getElementById('oracle-key-save').addEventListener('click', () => {
+      const val = document.getElementById('oracle-key-input').value.trim();
+      if (val) {
+        localStorage.setItem(GEMINI_KEY_STORAGE, val);
+        showToast('Gemini API key saved locally');
+      } else {
+        localStorage.removeItem(GEMINI_KEY_STORAGE);
+        showToast('Gemini API key cleared');
+      }
+      document.getElementById('oracle-key-bar').classList.add('hidden');
+      updateOracleKeyUI();
+    });
+    updateOracleKeyUI();
 
     document.getElementById('oracle-fab').addEventListener('click', () => {
       const p = document.getElementById('oracle-panel');
