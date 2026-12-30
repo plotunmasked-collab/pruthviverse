@@ -148,11 +148,228 @@
     .toast-in {
       animation: toastIn 0.25s ease forwards;
     }
+
+    /* =========================================================
+       Immersive Place & Character Transition System
+       ========================================================= */
+    #realm-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+    }
+
+    #portal-curtain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+    #portal-curtain.is-active {
+      opacity: 1;
+    }
+
+    .portal-ring {
+      position: relative;
+      width: 120vmax;
+      height: 120vmax;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.24) 0%, rgba(var(--accent-2-rgb), 0.12) 28%, transparent 62%);
+      transform: scale(0.25);
+      opacity: 0;
+    }
+    #portal-curtain.is-active .portal-ring {
+      animation: portalSweep 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes portalSweep {
+      0% { transform: scale(0.2); opacity: 0.85; }
+      55% { transform: scale(0.95); opacity: 0.65; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+
+    .portal-glitch-bar {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 6px,
+        rgba(var(--accent-rgb), 0.08) 6px,
+        rgba(var(--accent-2-rgb), 0.08) 8px
+      );
+    }
+    #portal-curtain.fx-spiderverse.is-active .portal-glitch-bar,
+    #portal-curtain.fx-strangerthings.is-active .portal-glitch-bar {
+      animation: glitchScan 0.55s steps(5, end) forwards;
+    }
+    @keyframes glitchScan {
+      0% { opacity: 0.85; transform: translateX(-8px) skewX(-2deg); }
+      35% { opacity: 0.65; transform: translateX(8px) skewX(2deg); }
+      70% { opacity: 0.4; transform: translateX(-4px); }
+      100% { opacity: 0; transform: translateX(0); }
+    }
+
+    .portal-wipe-band {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: linear-gradient(105deg, transparent 10%, rgba(var(--accent-rgb), 0.25) 48%, rgba(var(--accent-2-rgb), 0.14) 54%, transparent 90%);
+      transform: translateX(-100%);
+    }
+    #portal-curtain.is-active .portal-wipe-band {
+      animation: sandHyperspaceSweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes sandHyperspaceSweep {
+      0% { opacity: 0; transform: translateX(-90%); }
+      35% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(100%); }
+    }
+
+    /* Cinematic Realm Arrival Banner */
+    #realm-arrival-banner {
+      position: fixed;
+      top: 5.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px) scale(0.96);
+      z-index: 56;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #realm-arrival-banner.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* Hero cross-transition choreography */
+    .hero-copy-swap {
+      transition: opacity 0.32s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
+    }
+    .hero-copy-swap.is-swapping {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(4px);
+    }
+    .hero-img {
+      transition: opacity 0.55s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
+    }
+    .hero-img.is-warping {
+      opacity: 0.2 !important;
+      transform: scale(1.08);
+      filter: saturate(1.4) contrast(1.1);
+    }
+
+    /* Place & Character Spotlight Cards */
+    .atlas-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(var(--card-rgb, var(--accent-rgb)), 0.14) 0%, rgba(16, 19, 29, 0.94) 58%, rgba(10, 12, 18, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transform-style: preserve-3d;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease, box-shadow 0.35s ease;
+    }
+    .atlas-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(240px circle at var(--mx, 75%) var(--my, 20%), rgba(var(--card-rgb, var(--accent-rgb)), 0.24), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.32s ease;
+      pointer-events: none;
+    }
+    .atlas-card:hover::before,
+    .atlas-card.is-spotlight::before {
+      opacity: 1;
+    }
+    .atlas-card:hover,
+    .atlas-card.is-spotlight {
+      border-color: rgba(var(--card-rgb, var(--accent-rgb)), 0.55);
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.85), 0 0 26px -12px rgba(var(--card-rgb, var(--accent-rgb)), 0.6);
+    }
+
+    .atlas-emblem {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .atlas-card:hover .atlas-emblem {
+      transform: scale(1.12) rotate(4deg);
+    }
+
+    /* Staggered card entrance */
+    @keyframes staggerReveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+        filter: blur(3px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    .stagger-card {
+      opacity: 0;
+      animation: staggerReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Mouse-follow sheen on editorial cards */
+    .editorial-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .editorial-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--accent-rgb), 0.09), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .editorial-card:hover::after {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      #realm-canvas { display: none; }
+    }
+
   </style>
 </head>
 <body class="relative overflow-x-hidden selection:bg-white/20 selection:text-white">
   <div id="ambient-aura"></div>
+  <canvas id="realm-canvas" aria-hidden="true"></canvas>
   <div class="grain-overlay"></div>
+
+  <!-- Cinematic Realm Transition Portal -->
+  <div id="portal-curtain" aria-hidden="true">
+    <div class="portal-ring"></div>
+    <div class="portal-wipe-band"></div>
+    <div class="portal-glitch-bar"></div>
+  </div>
+
+  <!-- Realm Arrival Toast Banner -->
+  <div id="realm-arrival-banner" aria-hidden="true">
+    <div class="flex items-center gap-3 rounded-full border accent-border bg-[#0b0e16]/90 backdrop-blur-xl px-5 py-2 shadow-2xl accent-glow">
+      <span class="h-2.5 w-2.5 rounded-full accent-bg animate-pulse"></span>
+      <span id="arrival-place-text" class="font-mono-meta text-[11px] uppercase tracking-widest text-white">Entering Multiverse Nexus</span>
+    </div>
+  </div>
 
   <!-- Top Sticky Navigation -->
   <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-[#08090d]/80 backdrop-blur-xl theme-transition">
@@ -237,7 +454,7 @@
       </div>
 
       <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-8 lg:p-10 items-end">
-        <div class="lg:col-span-8 space-y-4">
+        <div id="hero-copy-col" class="lg:col-span-8 space-y-4 hero-copy-swap">
           <div class="flex flex-wrap items-center gap-2.5">
             <span id="hero-category-badge" class="font-mono-meta text-[11px] uppercase px-2.5 py-1 rounded-full border accent-border accent-soft-bg accent-text theme-transition">
               Multiverse Index
@@ -301,6 +518,27 @@
           </div>
         </div>
       </div>
+    </section>
+
+
+    <!-- Immersive Places & Characters Atlas Strip -->
+    <section id="atlas-section" class="mb-7 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="h-2 w-2 rounded-full accent-bg accent-glow-sm theme-transition"></span>
+          <div>
+            <h2 class="font-editorial text-lg sm:text-xl font-bold text-white leading-none">Places &amp; Characters</h2>
+            <p id="atlas-subtitle" class="text-xs text-zinc-400 mt-1">Click any landmark or figure to warp the scene &amp; inspect their dossier</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+          <button data-atlas-filter="all" class="atlas-filter-btn rounded-lg px-2.5 py-1 text-[11px] font-medium transition">All</button>
+          <button data-atlas-filter="Place" class="atlas-filter-btn rounded-lg px-2.5 py-1 text-[11px] font-medium transition">Places</button>
+          <button data-atlas-filter="Character" class="atlas-filter-btn rounded-lg px-2.5 py-1 text-[11px] font-medium transition">Characters</button>
+        </div>
+      </div>
+
+      <div id="atlas-rail" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
     </section>
 
     <!-- Primary Section Tabs + Contextual Filter Bar -->
@@ -1540,6 +1778,181 @@
       }
     ];
 
+
+    // =========================================================================
+    //  Immersive Places & Characters Atlas (Across All 7 Realms)
+    // =========================================================================
+    const ATLAS_ITEMS = [
+      {
+        id: 'atlas-earth42',
+        kind: 'Place',
+        realm: 'spiderverse',
+        name: 'Earth-42 Brooklyn',
+        subtitle: 'No-Spider Neon Noir Skyline',
+        coord: 'SECTOR 42 · DIVERGENT',
+        quote: 'A rain-slicked mirror New York controlled by the Sinister Six Cartel.',
+        lore: 'Because the radioactive spider from Alchemax was pulled into Earth-1610B, Earth-42 grew up without a Spider-Man—forcing Miles G. Morales to become the Prowler in a neon-drenched concrete labyrinth.',
+        linkedWikiId: 'earth-42',
+        icon: `<path d="M3 21h18M5 21V9l4-3v15M9 21V4l6 2v15M15 21v-9l4-2v11"></path>`
+      },
+      {
+        id: 'atlas-miles',
+        kind: 'Character',
+        realm: 'spiderverse',
+        name: 'Miles Morales',
+        subtitle: 'Earth-1610B Anomaly & Spider-Man',
+        coord: 'EARTH-1610B · ANOMALY',
+        quote: '“Nah, I’m gonna do my own thing.”',
+        lore: 'Caught between Miguel O’Hara’s Spider-Society and his Earth-42 doppelgänger in Beyond the Spider-Verse (June 18, 2027), Miles embodies improvised hope defying pre-written Canon Events.',
+        linkedWikiId: 'canon-events',
+        icon: `<circle cx="12" cy="12" r="9"></circle><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"></path>`
+      },
+      {
+        id: 'atlas-gotham',
+        kind: 'Place',
+        realm: 'dc',
+        name: 'Gotham City',
+        subtitle: 'Gothic Spires & Endless Rain',
+        coord: 'DC-PRIME · COASTAL NOIR',
+        quote: 'Art-deco gargoyles watching over flooded alleys and Arkham secrets.',
+        lore: 'From Matt Reeves’s Crime Saga to DC’s core canon, Gotham functions like a living character—a brooding architectural maze testing whether fear can protect a city without consuming it.',
+        linkedWikiId: 'gotham-city',
+        icon: `<path d="M4 21V10l4-4 4 4v11M12 21V6l4-3 4 3v15M2 21h20"></path>`
+      },
+      {
+        id: 'atlas-batman',
+        kind: 'Character',
+        realm: 'dc',
+        name: 'Batman / Superman',
+        subtitle: 'Shadow Detective & Man of Tomorrow',
+        coord: 'DC UNIVERSE · KEYSTONE',
+        quote: 'Hope beneath Metropolis sun; vigilance beneath the Bat-Signal.',
+        lore: 'Across the wider DC Universe—from James Gunn’s Superman (2025) and Man of Tomorrow (2027) to Elseworlds noir—DC’s twin pillars balance mythic optimism with relentless detective grit.',
+        linkedWikiId: 'speed-force',
+        icon: `<path d="M12 3L4 9v6c0 3.5 3.6 5.5 8 6 4.4-.5 8-2.5 8-6V9l-8-6z"></path>`
+      },
+      {
+        id: 'atlas-battleworld',
+        kind: 'Place',
+        realm: 'marvel',
+        name: 'TVA & Battleworld',
+        subtitle: 'End of Time · Multiversal Nexus',
+        coord: 'OUTSIDE TIME · PHASE SIX',
+        quote: 'Fragments of dying realities stitched together beneath Loki’s living branches.',
+        lore: 'As Anchor Beings fail and Incursions accelerate from Avengers: Doomsday (2026) toward Secret Wars (2027), the shattered architecture of the multiverse converges on a single fractured throne.',
+        linkedWikiId: 'anchor-beings',
+        icon: `<circle cx="12" cy="12" r="9"></circle><ellipse cx="12" cy="12" rx="9" ry="3.5"></ellipse><ellipse cx="12" cy="12" rx="3.5" ry="9"></ellipse>`
+      },
+      {
+        id: 'atlas-doom',
+        kind: 'Character',
+        realm: 'marvel',
+        name: 'Doctor Doom',
+        subtitle: 'Architect of Doomsday & Secret Wars',
+        coord: 'LATVERIA · PHASE SIX',
+        quote: '“One world. One will. Everything else is noise.”',
+        lore: 'Introduced in Avengers: Doomsday (Dec 2026) and portrayed by Robert Downey Jr., Victor von Doom commands both sorcery and science as Marvel’s multiverse approaches Secret Wars.',
+        linkedWikiId: 'doctor-doom-616',
+        icon: `<path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"></path><path d="M9 11h6M10 15h4"></path>`
+      },
+      {
+        id: 'atlas-wbw',
+        kind: 'Place',
+        realm: 'starwars',
+        name: 'World Between Worlds',
+        subtitle: 'Starlit Force Pathways Across Time',
+        coord: 'PERIDEA / LOTHAL · TIMELESS',
+        quote: 'Every moment in the galaxy shines along quiet cosmic walkways.',
+        lore: 'Accessed through ancient Jedi temples and Mortis iconography, this serene Force plane connects past and future—demanding restraint from anyone who steps onto its glass bridges.',
+        linkedWikiId: 'world-between-worlds',
+        icon: `<circle cx="12" cy="12" r="8"></circle><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"></path>`
+      },
+      {
+        id: 'atlas-ahsoka',
+        kind: 'Character',
+        realm: 'starwars',
+        name: 'Ahsoka Tano & Baylan',
+        subtitle: 'Stranded Guardians of Mortis’ Secret',
+        coord: 'ANOTHER GALAXY · JAN 2027',
+        quote: '“Are you a Jedi… or not?”',
+        lore: 'Stranded beyond the known galaxy with Sabine Wren while Grand Admiral Thrawn returns, Ahsoka’s journey in Season 2 (Jan 20, 2027) collides directly with Baylan Skoll and the Mortis Gods.',
+        linkedWikiId: 'mortis-gods',
+        icon: `<path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"></path>`
+      },
+      {
+        id: 'atlas-arrakis',
+        kind: 'Place',
+        realm: 'dune',
+        name: 'Arrakis & Sietch Tabr',
+        subtitle: 'Deep Desert Windtraps & Spice Dunes',
+        coord: 'CANOPUS III · 10191–10209 AG',
+        quote: 'Bless the Maker and His water; bless the coming and going of Him.',
+        lore: 'Beneath twin moons and ochre storms, Arrakis transforms from an imperial mining colony into the ecological and religious epicenter of Paul Atreides’ Imperium in Dune: Part Three.',
+        linkedWikiId: 'sietch-tabr',
+        icon: `<circle cx="12" cy="9" r="5"></circle><path d="M2 18c4-3 6 1 10-1s6 2 10-1"></path>`
+      },
+      {
+        id: 'atlas-paul',
+        kind: 'Character',
+        realm: 'dune',
+        name: 'Paul Atreides (Muad’Dib)',
+        subtitle: 'Emperor Trapped By Prescience',
+        coord: 'ARRAKEEN · DUNE MESSIAH',
+        quote: '“I see a narrow way through.”',
+        lore: 'In Denis Villeneuve’s Dune: Part Three (2026), Paul stands nearly two decades into his reign—haunted by visions of a jihad he unleashed and the agonizing price of the Golden Path.',
+        linkedWikiId: 'dune-part-three',
+        icon: `<path d="M12 2L6 14h12L12 2z"></path><path d="M8 18h8"></path>`
+      },
+      {
+        id: 'atlas-lothlorien',
+        kind: 'Place',
+        realm: 'lotr',
+        name: 'Lothlórien',
+        subtitle: 'The Golden Wood of Caras Galadhon',
+        coord: 'THIRD AGE · VALE OF ANDUIN',
+        quote: 'Where mallorn leaves remember the Elder Days before the shadow grew.',
+        lore: 'Sheltered by Lady Galadriel and Nenya, Lothlórien is Middle-earth’s luminous sanctuary—a timeless oasis whose quiet fading captures Tolkien’s deepest elegy for beauty.',
+        linkedWikiId: 'lothlorien',
+        icon: `<path d="M12 3c4 4 6 7 6 10a6 6 0 1 1-12 0c0-3 2-6 6-10z"></path><path d="M12 9v12"></path>`
+      },
+      {
+        id: 'atlas-strider',
+        kind: 'Character',
+        realm: 'lotr',
+        name: 'Aragorn (Strider) & Gollum',
+        subtitle: 'Shadowed Trail Across Middle-earth',
+        coord: 'PRE-FELLOWSHIP · DEC 2027',
+        quote: '“All that is gold does not glitter; not all those who wander are lost.”',
+        lore: 'Sent by Gandalf before the Fellowship forms, Strider’s desperate pursuit of Gollum—chronicled in The Hunt for Gollum (Dec 2027)—races Sauron’s spies for the secret of the One Ring.',
+        linkedWikiId: 'hunt-for-gollum',
+        icon: `<circle cx="12" cy="12" r="7"></circle><path d="M12 5v14M7 12h10"></path>`
+      },
+      {
+        id: 'atlas-upsidedown',
+        kind: 'Place',
+        realm: 'strangerthings',
+        name: 'The Upside Down',
+        subtitle: 'Frozen Hawkins · November 6, 1983',
+        coord: 'HAWKINS RIFT · 1983–1987',
+        quote: 'Ash-choked streetlamps locked in the exact hour Will Byers disappeared.',
+        lore: 'A haunting psychic mirror of small-town Indiana wrapped in hive-mind vines and crimson lightning, finally destroyed in Stranger Things 5’s finale Chapter Eight: The Rightside Up.',
+        linkedWikiId: 'upside-down',
+        icon: `<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"></path>`
+      },
+      {
+        id: 'atlas-eleven',
+        kind: 'Character',
+        realm: 'strangerthings',
+        name: 'Eleven & Vecna',
+        subtitle: 'Hawkins Lab’s Final Psychic Duel',
+        coord: 'MIND LAIR · 1987 FINALE',
+        quote: 'Friends don’t lie—even when the gate closes forever.',
+        lore: 'Locked across decades of telepathic war from 1979 to 1987, Eleven and Henry Creel’s collision ended Vecna and the Mind Flayer while leaving Eleven’s final fate open to belief.',
+        linkedWikiId: 'rightside-up',
+        icon: `<circle cx="12" cy="12" r="8"></circle><path d="M8 12h8M12 8v8"></path>`
+      }
+    ];
+
     // =========================================================================
     //  State Management + localStorage Persistence
     // =========================================================================
@@ -1586,6 +1999,8 @@
       feedSort: 'trending',
       wikiFilter: 'All',
       theoryFilter: 'All',
+      atlasFilter: 'all',
+      activeAtlasId: null,
       search: '',
       composeMode: 'dispatch',
       currentModalItem: null
@@ -1648,7 +2063,47 @@
     // =========================================================================
     //  Dynamic Per-Fandom Theme Application
     // =========================================================================
-    function applyRealmTheme(realmId, announce = false) {
+    const REALM_ARRIVAL_LABELS = {
+      all: 'Entering Multiverse Nexus · 7 Connected Worlds',
+      spiderverse: 'Portal Jump → Earth-1610B & Earth-42 Brooklyn',
+      dc: 'Descending Into Gotham City & Metropolis',
+      marvel: 'Entering Marvel Multiverse · TVA & Battleworld',
+      starwars: 'Hyperspace Exit → World Between Worlds & Peridea',
+      dune: 'Touching Down on Arrakis · Deep Desert 10191 AG',
+      lotr: 'Crossing Into Lothlórien & Middle-earth',
+      strangerthings: 'Opening Rift → Hawkins, Indiana · Nov 1983'
+    };
+
+    let portalTimer = null;
+    let arrivalTimer = null;
+
+    function triggerRealmPortal(realmId, customBannerText = null) {
+      const curtain = document.getElementById('portal-curtain');
+      const banner = document.getElementById('realm-arrival-banner');
+      const arrivalText = document.getElementById('arrival-place-text');
+
+      curtain.className = `fx-${realmId} is-active`;
+      // Restart CSS animations cleanly
+      curtain.querySelectorAll('.portal-ring, .portal-wipe-band, .portal-glitch-bar').forEach(el => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+
+      arrivalText.textContent = customBannerText || REALM_ARRIVAL_LABELS[realmId] || `Entering ${REALM_MAP[realmId]?.name || 'Realm'}`;
+      banner.classList.add('is-visible');
+
+      clearTimeout(portalTimer);
+      clearTimeout(arrivalTimer);
+      portalTimer = setTimeout(() => {
+        curtain.classList.remove('is-active');
+      }, 760);
+      arrivalTimer = setTimeout(() => {
+        banner.classList.remove('is-visible');
+      }, 2100);
+    }
+
+    function applyRealmTheme(realmId, announce = false, customArrival = null) {
       const r = REALM_MAP[realmId] || REALM_MAP.all;
       const root = document.documentElement;
       root.style.setProperty('--accent', r.accent);
@@ -1657,34 +2112,272 @@
       root.style.setProperty('--accent-2-rgb', r.rgb2);
       root.style.setProperty('--accent-text', r.accentText);
 
+      // Sync atmospheric canvas particles
+      if (typeof setCanvasRealm === 'function') setCanvasRealm(r.id);
+
       // Update header pill
       document.getElementById('header-era-pill').textContent = r.era;
 
-      // Cross-fade hero banner
+      // Cross-fade & warp hero banner + copy
       const img = document.getElementById('hero-banner-img');
-      img.style.opacity = '0.35';
+      const copyCol = document.getElementById('hero-copy-col');
+      if (announce) {
+        triggerRealmPortal(r.id, customArrival);
+        img.classList.add('is-warping');
+        copyCol?.classList.add('is-swapping');
+      } else {
+        img.style.opacity = '0.35';
+      }
+
       setTimeout(() => {
         img.src = BANNERS[r.id] || BANNERS.all;
         img.alt = `${r.name} editorial banner`;
+        img.classList.remove('is-warping');
         img.style.opacity = '0.92';
-      }, 110);
 
-      // Update hero copy
-      document.getElementById('hero-category-badge').textContent = r.category;
-      document.getElementById('hero-era-badge').textContent = r.era;
-      document.getElementById('hero-theme-name').textContent = r.themeName;
-      document.getElementById('hero-title').textContent = r.title;
-      document.getElementById('hero-subtitle').textContent = r.subtitle;
-      document.getElementById('stat-members').textContent = r.members;
+        document.getElementById('hero-category-badge').textContent = r.category;
+        document.getElementById('hero-era-badge').textContent = r.era;
+        document.getElementById('hero-theme-name').textContent = r.themeName;
+        document.getElementById('hero-title').textContent = r.title;
+        document.getElementById('hero-subtitle').textContent = r.subtitle;
+        document.getElementById('stat-members').textContent = r.members;
 
-      const vibesEl = document.getElementById('hero-vibe-tags');
-      vibesEl.innerHTML = r.vibes.map(v =>
-        `<span class="font-mono-meta text-[11px] px-2 py-0.5 rounded-md border border-white/10 bg-white/[0.04] text-zinc-300">${esc(v)}</span>`
-      ).join('');
+        const vibesEl = document.getElementById('hero-vibe-tags');
+        vibesEl.innerHTML = r.vibes.map(v =>
+          `<span class="font-mono-meta text-[11px] px-2 py-0.5 rounded-md border border-white/10 bg-white/[0.04] text-zinc-300">${esc(v)}</span>`
+        ).join('');
 
-      if (announce) {
-        showToast(`Attuned to ${r.name} · ${r.themeName} theme`);
+        copyCol?.classList.remove('is-swapping');
+      }, announce ? 190 : 90);
+    }
+
+
+    // =========================================================================
+    //  Render Interactive Places & Characters Atlas
+    // =========================================================================
+    function renderAtlasStrip() {
+      const rail = document.getElementById('atlas-rail');
+      const subtitle = document.getElementById('atlas-subtitle');
+      if (!rail) return;
+
+      document.querySelectorAll('.atlas-filter-btn').forEach(btn => {
+        const active = btn.dataset.atlasFilter === ui.atlasFilter;
+        btn.className = `atlas-filter-btn rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
+          active ? 'accent-bg font-semibold' : 'text-zinc-400 hover:text-white'
+        }`;
+      });
+
+      let items = ATLAS_ITEMS.filter(it => {
+        if (ui.activeRealm !== 'all' && it.realm !== ui.activeRealm) return false;
+        if (ui.atlasFilter !== 'all' && it.kind !== ui.atlasFilter) return false;
+        return true;
+      });
+
+      if (ui.activeRealm === 'all' && items.length > 4) {
+        // Curated rotating cross-realm showcase of 4 iconic places & characters
+        const featuredIds = ui.atlasFilter === 'Place'
+          ? ['atlas-earth42', 'atlas-gotham', 'atlas-arrakis', 'atlas-lothlorien']
+          : ui.atlasFilter === 'Character'
+          ? ['atlas-miles', 'atlas-doom', 'atlas-ahsoka', 'atlas-strider']
+          : ['atlas-earth42', 'atlas-doom', 'atlas-arrakis', 'atlas-ahsoka'];
+        items = featuredIds.map(id => ATLAS_ITEMS.find(x => x.id === id)).filter(Boolean);
+        subtitle.textContent = 'Featured places & figures across realms — click to warp into their universe';
+      } else {
+        const rName = REALM_MAP[ui.activeRealm]?.name || 'this realm';
+        subtitle.textContent = `Iconic places & characters in ${rName} — hover to attune, click to inspect`;
       }
+
+      rail.innerHTML = items.map((it, idx) => {
+        const r = REALM_MAP[it.realm] || REALM_MAP.all;
+        const isSpot = ui.activeAtlasId === it.id;
+        return `<button
+          data-atlas-id="${it.id}"
+          style="--card-rgb: ${r.rgb}; animation-delay: ${idx * 65}ms;"
+          class="atlas-card stagger-card text-left rounded-2xl p-4 flex flex-col justify-between gap-3 focus:outline-none ${isSpot ? 'is-spotlight' : ''}"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono-meta text-[10px] uppercase px-2 py-0.5 rounded-full border" style="border-color: rgba(${r.rgb}, 0.4); background: rgba(${r.rgb}, 0.14); color: ${r.accent};">${esc(it.kind)}</span>
+                <span class="font-mono-meta text-[10px] text-zinc-500 truncate">${esc(r.short)}</span>
+              </div>
+              <h3 class="font-editorial text-base font-bold text-white leading-snug pt-0.5">${esc(it.name)}</h3>
+              <p class="text-[11px] text-zinc-400 truncate">${esc(it.subtitle)}</p>
+            </div>
+            <div class="atlas-emblem h-9 w-9 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center shrink-0" style="color: ${r.accent};">
+              <svg class="h-4.5 w-4.5 h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${it.icon}</svg>
+            </div>
+          </div>
+
+          <p class="text-xs text-zinc-300/90 italic line-clamp-2 leading-relaxed">${esc(it.quote)}</p>
+
+          <div class="flex items-center justify-between text-[10px] font-mono-meta uppercase pt-2 border-t border-white/[0.07]">
+            <span class="text-zinc-500 truncate">${esc(it.coord)}</span>
+            <span style="color: ${r.accent};" class="shrink-0">Enter →</span>
+          </div>
+        </button>`;
+      }).join('');
+
+      rail.querySelectorAll('.atlas-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`);
+          card.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`);
+        });
+        card.addEventListener('click', () => openAtlasSpotlight(card.dataset.atlasId));
+      });
+    }
+
+    function openAtlasSpotlight(atlasId) {
+      const it = ATLAS_ITEMS.find(x => x.id === atlasId);
+      if (!it) return;
+      ui.activeAtlasId = atlasId;
+
+      if (ui.activeRealm !== it.realm) {
+        ui.activeRealm = it.realm;
+        applyRealmTheme(it.realm, true, `${it.kind} Focus → ${it.name} (${it.coord})`);
+        renderAll();
+      } else {
+        triggerRealmPortal(it.realm, `${it.kind} Focus → ${it.name}`);
+        renderAtlasStrip();
+      }
+
+      const wiki = SEED_WIKI.find(w => w.id === it.linkedWikiId);
+      const r = REALM_MAP[it.realm] || REALM_MAP.all;
+      const relatedDispatches = state.dispatches.filter(d => d.realm === it.realm).slice(0, 2);
+
+      const meta = `${realmBadgeHTML(it.realm)}<span class="font-mono-meta uppercase text-zinc-400">${esc(it.kind)} Spotlight · ${esc(it.coord)}</span>`;
+      const body = `
+        <div class="space-y-5">
+          <div class="relative overflow-hidden rounded-2xl border border-white/10 p-5 sm:p-6" style="background: linear-gradient(135deg, rgba(${r.rgb}, 0.16), rgba(14,17,26,0.95));">
+            <div class="flex items-start justify-between gap-4">
+              <div class="space-y-2">
+                <span class="font-mono-meta text-[11px] uppercase" style="color: ${r.accent};">${esc(it.subtitle)}</span>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-white">${esc(it.name)}</h2>
+                <p class="text-sm italic text-zinc-200/90">${esc(it.quote)}</p>
+              </div>
+              <div class="h-12 w-12 rounded-2xl border border-white/15 bg-black/30 flex items-center justify-center shrink-0" style="color: ${r.accent};">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${it.icon}</svg>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[15px] leading-7 text-zinc-200">${esc(it.lore)}</p>
+
+          ${wiki ? `<div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="font-mono-meta text-[10px] uppercase text-zinc-400">Linked Lore Codex</div>
+              <div class="font-editorial text-lg font-bold text-white">${esc(wiki.title)}</div>
+              <div class="text-xs text-zinc-400 mt-0.5">${esc(wiki.summary)}</div>
+            </div>
+            <button id="atlas-jump-wiki" class="shrink-0 rounded-xl px-4 py-2 text-xs font-semibold accent-bg hover:brightness-110 transition">Open Codex →</button>
+          </div>` : ''}
+
+          ${relatedDispatches.length ? `<div class="space-y-2 pt-2 border-t border-white/[0.08]">
+            <div class="font-mono-meta text-[11px] uppercase text-zinc-400">Dispatches From ${esc(r.short)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${relatedDispatches.map(d => `<button data-atlas-dispatch="${d.id}" class="text-left rounded-xl border border-white/10 bg-white/[0.03] hover:border-[var(--accent)] hover:bg-white/[0.06] p-3 transition">
+                <div class="font-mono-meta text-[10px] uppercase text-zinc-500">${esc(d.type)}</div>
+                <div class="font-editorial font-bold text-sm text-white mt-1 leading-snug">${esc(d.title)}</div>
+              </button>`).join('')}
+            </div>
+          </div>` : ''}
+        </div>
+      `;
+
+      openModalShell(meta, body);
+      const bodyEl = document.getElementById('detail-modal-body');
+      bodyEl.querySelector('#atlas-jump-wiki')?.addEventListener('click', () => openWikiModal(wiki.id));
+      bodyEl.querySelectorAll('[data-atlas-dispatch]').forEach(btn => {
+        btn.addEventListener('click', () => openDispatchModal(btn.dataset.atlasDispatch));
+      });
+    }
+
+    // =========================================================================
+    //  Ambient Canvas Particle Engine (Per-Realm Atmospheric Physics)
+    // =========================================================================
+    const realmCanvas = document.getElementById('realm-canvas');
+    const rCtx = realmCanvas ? realmCanvas.getContext('2d') : null;
+    let canvasRealm = 'all';
+    let particles = [];
+
+    function resizeRealmCanvas() {
+      if (!realmCanvas) return;
+      realmCanvas.width = window.innerWidth;
+      realmCanvas.height = window.innerHeight;
+    }
+
+    function initParticles(realmId) {
+      const w = realmCanvas ? realmCanvas.width : 1200;
+      const h = realmCanvas ? realmCanvas.height : 800;
+      const count = realmId === 'dc' ? 68 : realmId === 'starwars' ? 70 : 48;
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: Math.random() * 2.2 + 0.8,
+        vx: realmId === 'dune' ? (Math.random() * 1.1 + 0.4) : realmId === 'dc' ? -0.55 : (Math.random() - 0.5) * 0.45,
+        vy: realmId === 'dc' ? (Math.random() * 4.5 + 4.5) : realmId === 'lotr' ? -(Math.random() * 0.45 + 0.15) : realmId === 'strangerthings' ? -(Math.random() * 0.35 + 0.1) : (Math.random() - 0.5) * 0.35,
+        alpha: Math.random() * 0.55 + 0.2,
+        alt: Math.random() > 0.68
+      }));
+    }
+
+    function setCanvasRealm(realmId) {
+      canvasRealm = realmId;
+      initParticles(realmId);
+    }
+
+    function animateCanvas() {
+      if (!rCtx || !realmCanvas) return;
+      const w = realmCanvas.width;
+      const h = realmCanvas.height;
+      rCtx.clearRect(0, 0, w, h);
+
+      const r = REALM_MAP[canvasRealm] || REALM_MAP.all;
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < -10) p.x = w + 10;
+        if (p.x > w + 10) p.x = -10;
+        if (p.y < -10) p.y = h + 10;
+        if (p.y > h + 10) p.y = -10;
+
+        const rgb = p.alt ? r.rgb2 : r.rgb;
+        rCtx.strokeStyle = `rgba(${rgb}, ${p.alpha})`;
+        rCtx.fillStyle = `rgba(${rgb}, ${p.alpha})`;
+
+        if (canvasRealm === 'dc') {
+          rCtx.lineWidth = 1;
+          rCtx.beginPath();
+          rCtx.moveTo(p.x, p.y);
+          rCtx.lineTo(p.x - 2.5, p.y + 14);
+          rCtx.stroke();
+        } else if (canvasRealm === 'spiderverse' && p.alt) {
+          rCtx.save();
+          rCtx.translate(p.x, p.y);
+          rCtx.rotate(p.x * 0.01);
+          rCtx.fillRect(-p.size, -p.size, p.size * 2.2, p.size * 2.2);
+          rCtx.restore();
+        } else if (canvasRealm === 'starwars' && p.alt) {
+          rCtx.lineWidth = 1.1;
+          rCtx.beginPath();
+          rCtx.moveTo(p.x, p.y);
+          rCtx.lineTo(p.x + p.vx * 18, p.y + p.vy * 18);
+          rCtx.stroke();
+        } else {
+          rCtx.beginPath();
+          rCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          rCtx.fill();
+        }
+      }
+      requestAnimationFrame(animateCanvas);
+    }
+
+    if (realmCanvas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      resizeRealmCanvas();
+      initParticles('all');
+      window.addEventListener('resize', resizeRealmCanvas);
+      requestAnimationFrame(animateCanvas);
     }
 
     // =========================================================================
@@ -1829,12 +2522,25 @@
     // =========================================================================
     //  Render Views
     // =========================================================================
+    function enhanceRenderedCards(container) {
+      container.querySelectorAll('.editorial-card').forEach((card, idx) => {
+        card.classList.add('stagger-card');
+        card.style.animationDelay = `${Math.min(idx * 55, 360)}ms`;
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`);
+          card.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`);
+        });
+      });
+    }
+
     function renderView() {
       const container = document.getElementById('view-container');
       if (ui.activeTab === 'feed') renderFeedView(container);
       else if (ui.activeTab === 'wiki') renderWikiView(container);
       else if (ui.activeTab === 'polls') renderPollsView(container);
       else if (ui.activeTab === 'theories') renderTheoriesView(container);
+      enhanceRenderedCards(container);
     }
 
     function emptyStateHTML(title, desc) {
@@ -2641,12 +3347,14 @@
       ui.wikiFilter = 'All';
       ui.theoryFilter = 'All';
       document.getElementById('global-search').value = '';
-      applyRealmTheme('all', false);
+      ui.activeAtlasId = null;
+      applyRealmTheme('all', true);
       renderAll();
     }
 
     function renderAll() {
       renderRealmRail();
+      renderAtlasStrip();
       updateHeaderAndCounts();
       renderSubfilters();
       renderView();
@@ -2657,6 +3365,14 @@
       btn.addEventListener('click', () => {
         ui.activeTab = btn.dataset.tab;
         renderAll();
+      });
+    });
+
+    // Atlas Place/Character filter pills
+    document.querySelectorAll('.atlas-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.atlasFilter = btn.dataset.atlasFilter;
+        renderAtlasStrip();
       });
     });
 
