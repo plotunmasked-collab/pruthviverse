@@ -491,7 +491,7 @@
     <div id="oracle-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
       <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 space-y-2">
         <p class="text-xs text-zinc-200 leading-relaxed">
-          Ask me anything about <strong>Spider-Verse</strong>, <strong>DC · Gotham</strong>, <strong>Marvel · 616</strong>, <strong>Star Wars</strong>, <strong>Dune</strong>, <strong>Lord of the Rings</strong>, or <strong>Stranger Things</strong>. I research both the PruthviVERSE archive and live Wikipedia records.
+          Ask me anything about <strong>Spider-Verse</strong>, <strong>DC</strong>, <strong>Marvel</strong>, <strong>Star Wars</strong>, <strong>Dune</strong>, <strong>Lord of the Rings</strong>, or <strong>Stranger Things</strong>. I research both the PruthviVERSE archive and live Wikipedia records.
         </p>
         <div class="flex flex-wrap gap-1.5 pt-1">
           <button data-oracle-prompt="What happened in Avengers: Doomsday?" class="oracle-chip text-[11px] px-2.5 py-1 rounded-lg border border-white/10 bg-white/[0.04] hover:border-[var(--accent)] text-zinc-300 transition">Avengers: Doomsday?</button>
@@ -568,10 +568,10 @@
       },
       {
         id: 'dc',
-        name: 'DC · Gotham',
-        short: 'DC · Gotham',
+        name: 'DC Universe',
+        short: 'DC',
         category: 'Comics & Superheroes',
-        era: 'DC-Prime',
+        era: 'DC Multiverse',
         themeName: 'Signal Amber',
         accent: '#f5b841',
         accent2: '#60a5fa',
@@ -586,10 +586,10 @@
       },
       {
         id: 'marvel',
-        name: 'Marvel · 616',
-        short: 'Marvel · 616',
+        name: 'Marvel Universe',
+        short: 'Marvel',
         category: 'Comics & Superheroes',
-        era: 'Earth-616',
+        era: 'Marvel Multiverse',
         themeName: 'Arc Cobalt',
         accent: '#38bdf8',
         accent2: '#fbbf24',
@@ -2807,8 +2807,8 @@
     // =========================================================================
     const ORACLE_SCOPE = {
       spiderverse: ['spider-verse', 'spiderverse', 'miles morales', 'gwen', 'miguel', 'prowler', 'canon event', 'earth-42', 'earth-1610', 'hobart', 'hobie', 'the spot', 'beyond the spider-verse', 'spider-society'],
-      dc: ['dc', 'batman', 'gotham', 'superman', 'supergirl', 'clayface', 'lazarus', 'speed force', 'flash', 'joker', 'bruce wayne', 'arkham', 'elseworlds', 'man of tomorrow'],
-      marvel: ['marvel', '616', 'avengers', 'doomsday', 'secret wars', 'doctor doom', 'doom', 'loki', 'tva', 'anchor being', 'temporal loom', 'quantum realm', 'incursion', 'mcu'],
+      dc: ['dc', 'batman', 'gotham', 'superman', 'supergirl', 'wonder woman', 'aquaman', 'green lantern', 'clayface', 'lazarus', 'speed force', 'flash', 'joker', 'bruce wayne', 'arkham', 'elseworlds', 'man of tomorrow', 'darkseid', 'lex luthor', 'justice league', 'metropolis', 'themyscira', 'nightwing', 'robin'],
+      marvel: ['marvel', '616', 'avengers', 'doomsday', 'secret wars', 'doctor doom', 'doom', 'loki', 'tva', 'anchor being', 'temporal loom', 'quantum realm', 'incursion', 'mcu', 'x-men', 'wolverine', 'deadpool', 'fantastic four', 'galactus', 'thor', 'iron man', 'captain america', 'thanos', 'guardians', 'daredevil', 'mutants'],
       starwars: ['star wars', 'ahsoka', 'andor', 'mandalorian', 'jedi', 'sith', 'force', 'darksaber', 'mortis', 'world between worlds', 'thrawn', 'baylan', 'coruscant', 'anakin', 'vader'],
       dune: ['dune', 'arrakis', 'paul atreides', 'muad', 'golden path', 'gom jabbar', 'bene gesserit', 'fremen', 'sietch', 'messiah', 'chani', 'sandworm', 'spice', 'villeneuve'],
       lotr: ['lord of the rings', 'lotr', 'tolkien', 'gollum', 'frodo', 'aragorn', 'strider', 'gandalf', 'one ring', 'lothlorien', 'palantir', 'middle-earth', 'sauron', 'bombadil', 'shire'],
@@ -2906,7 +2906,7 @@
       }).join('\n');
 
       const sysPrompt = `You are PruthviVERSE Oracle, an expert fandom research assistant.
-STRICT RULE: You ONLY answer questions about these 7 fandoms: Spider-Verse, DC (Gotham/Batman/Superman), Marvel (Earth-616/MCU), Star Wars, Dune, Lord of the Rings, and Stranger Things.
+STRICT RULE: You ONLY answer questions about these 7 fandoms: Spider-Verse, DC (entire DC Universe), Marvel (entire Marvel Universe), Star Wars, Dune, Lord of the Rings, and Stranger Things.
 If the user asks about anything outside those 7 fandoms, politely decline and ask them to pick one of the 7 realms.
 Use Google Search grounding when needed for up-to-date facts, release dates, and lore. Keep answers concise, engaging, and editorial (2-4 short paragraphs max).`;
 
@@ -2944,7 +2944,7 @@ Use Google Search grounding when needed for up-to-date facts, release dates, and
       if (!realm) {
         appendOracleMsg(`
           <div class="font-semibold text-amber-300">Outside PruthviVERSE Scope</div>
-          <p class="text-zinc-300 leading-relaxed">I only research topics within our 7 featured fandoms: <strong>Spider-Verse</strong>, <strong>DC · Gotham</strong>, <strong>Marvel · 616</strong>, <strong>Star Wars</strong>, <strong>Dune</strong>, <strong>Lord of the Rings</strong>, and <strong>Stranger Things</strong>. Try mentioning one of those universes!</p>
+          <p class="text-zinc-300 leading-relaxed">I only research topics within our 7 featured fandoms: <strong>Spider-Verse</strong>, <strong>DC</strong>, <strong>Marvel</strong>, <strong>Star Wars</strong>, <strong>Dune</strong>, <strong>Lord of the Rings</strong>, and <strong>Stranger Things</strong>. Try mentioning one of those universes!</p>
         `);
         return;
       }
